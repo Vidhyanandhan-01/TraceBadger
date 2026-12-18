@@ -36,10 +36,12 @@ class WindowDialogs(Dialogs):
 def main():
     d = WindowDialogs()
     api = Api(d)
-    html = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "index.html")
+    ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
+    html = os.path.join(ui, "index.html")
+    icon = os.path.join(ui, "icon.ico")
     d.win = webview.create_window("ECE 453 Lab Tools", html, js_api=api, width=1440, height=940,
                                   min_size=(1000, 680), background_color="#f7f6f4", text_select=True, maximized=True)
-    webview.start()
+    webview.start(icon=icon if os.path.isfile(icon) else None)
 
 
 if __name__ == "__main__":

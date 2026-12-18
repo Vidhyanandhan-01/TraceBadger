@@ -4,7 +4,11 @@ cd /d "%~dp0"
 py -3 -c "import skia, scipy, numpy, manifold3d, webview, galvo, usb, libusb_package, PIL" 1>nul 2>nul
 if errorlevel 1 (
   echo Installing the libraries the first time. This takes a minute or two...
-  py -3 -m pip install -r requirements.txt
+  if exist "offline\wheels\" (
+    py -3 -m pip install --no-index --find-links offline\wheels -r requirements-lock.txt
+  ) else (
+    py -3 -m pip install -r requirements.txt
+  )
   if errorlevel 1 (
     echo.
     echo Could not install. Is Python 3.11-3.13 64-bit installed with "Add python.exe to PATH"?

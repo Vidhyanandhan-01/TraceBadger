@@ -14,6 +14,15 @@ The v1 web page is still the verified fallback. v4 produces the same files: the 
 
 **Standalone build (no Python needed):** unzip `ECE453 Lab Tools.zip` anywhere and double-click **`ECE453 Lab Tools.exe`** inside it. Keep the `_internal` folder next to the exe. Windows asks for admin access each time the app starts; choose **Yes**. The laser still needs ComMarker's Cypress driver (see the Laser tab notes below). To rebuild after changing the code, double-click **`Build Lab Tools.bat`**; it writes `dist\ECE453 Lab Tools\` and `dist\ECE453 Lab Tools.zip`.
 
+**Offline install on a fresh Windows 10/11 PC (no internet):**
+
+1. On a PC with internet and Python 3.12 (64-bit), double-click **`Make Offline Installer.bat`**. It downloads the Python 3.12.10, WebView2 and Visual C++ runtime installers, plus every library as a wheel (exact versions in `requirements-lock.txt`), into the `offline` folder. It checks that they install with no internet, then writes `dist\ECE453 Lab Tools Offline Installer.zip` (about 400 MB).
+2. Copy the zip to the fresh PC, unzip it and double-click **`Install Offline.bat`**. It installs whatever is missing (Python for this user; WebView2 and the Visual C++ runtime ask for admin access), installs the libraries from `offline\wheels`, builds the app and puts an **ECE453 Lab Tools** shortcut on the Desktop.
+
+When the `offline` folder is present, `Build Lab Tools.bat` and `Start Lab Tools.bat` also take the libraries from it instead of the internet.
+
+**App icon:** `packaging\icon.png` is the source. After changing it, run `py packaging\make_icon.py` to remake `ece453lab\ui\icon.ico`, which the build uses for the exe, its shortcuts and the window. Then rebuild.
+
 **From source:**
 
 1. Install **Python 3.12 (64-bit)** from python.org (3.11 and 3.13 also work). Tick **"Add python.exe to PATH"**.
