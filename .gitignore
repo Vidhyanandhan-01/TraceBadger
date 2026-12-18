@@ -1,0 +1,10 @@
+# Build output (recreate with "Build Lab Tools.bat")
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

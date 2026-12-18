@@ -1,0 +1,9 @@
+numpy
+scipy
+pillow
+skia-python
+manifold3d
+pywebview>=5
+galvoplotter
+pyusb
+libusb-package

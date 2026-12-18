@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE 453 Lab Tools</title>
+<style>
+@font-face{font-family:"Red Hat Display";font-weight:700;src:url(fonts/red-hat-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:800;src:url(fonts/red-hat-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:900;src:url(fonts/red-hat-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Text";font-weight:400;src:url(fonts/red-hat-text-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Text";font-weight:500;src:url(fonts/red-hat-text-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Text";font-weight:600;src:url(fonts/red-hat-text-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Text";font-weight:700;src:url(fonts/red-hat-text-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:500;src:url(fonts/red-hat-mono-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:light;--red:#c5050c;--red2:#9b0000;--bg:#f7f6f4;--ink:#1f1d1d;--mute:#646569;--line:#e2dfdc;--panel:#fff;--soft:#fbeaea;
+  --stage:#282728;--stage2:#1a1919;--warn:#9b0000;--ok:#1d6b3a;--amber:#8a5a00}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif;display:flex;flex-direction:column}
+h1{font:900 30px/1 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em;color:#fff}
+button{font-family:inherit}
+[hidden]{display:none!important}
+/* masthead + tabs */
+.mast{background:var(--red);color:#fff;padding:16px 28px 0;position:relative;flex:none}
+.mast .top{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.eyebrow{display:flex;align-items:center;gap:10px;font:700 12px/1 "Red Hat Text";letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;color:#ffe3e3}
+.eyebrow .tag{background:#fff;color:var(--red);padding:4px 8px;border-radius:4px;letter-spacing:.06em}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tabs button{background:transparent;border:0;color:#ffe3e3;font:700 15px "Red Hat Text";padding:12px 18px 13px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tabs button:hover{background:#ffffff1a;color:#fff}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--red)}
+.tabs .num{width:20px;height:20px;border-radius:6px;background:#ffffff2e;display:grid;place-items:center;font-size:12px}
+.tabs button[aria-selected=true] .num{background:var(--red);color:#fff}
+main{flex:1;overflow:auto}
+.credits{flex:none;text-align:center;padding:7px 16px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);background:var(--bg)}
+.credits b{color:var(--ink);font-weight:600}
+.page{display:grid;gap:18px;grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr);padding:18px 28px 28px;align-items:start;max-width:1600px;margin:0 auto}
+@media(max-width:980px){.page{grid-template-columns:minmax(0,1fr)}}
+/* dark stage */
+.stage{background:radial-gradient(120% 90% at 25% 15%,var(--stage) 0%,var(--stage2) 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--red);position:sticky;top:0;min-height:540px;color:#e4e2e0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{display:inline-flex;background:#00000040;border:1px solid #ffffff1f;border-radius:999px;padding:3px;gap:3px}
+.sw button{border:0;background:transparent;color:#e4e2e0;font:700 14px "Red Hat Text";padding:7px 16px;border-radius:999px;cursor:pointer;min-height:34px}
+.sw button:hover:not(:disabled){background:#ffffff1a}
+.sw button[aria-pressed=true]{background:var(--red);color:#fff}
+.sw button:disabled{opacity:.35;cursor:default}
+.sw .lbl{font:600 12px "Red Hat Text";color:#a8a6a4;padding:0 6px 0 10px;align-self:center;text-transform:uppercase;letter-spacing:.08em}
+.pill{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:8px;padding:5px 10px;font-size:13px;color:#cfccc9}
+.pill b{color:#fff;font:500 13px "Red Hat Mono",monospace;margin-left:4px}
+.pill.door{display:inline-flex;align-items:center;gap:6px}.pill.door svg{width:15px;height:15px;flex:none}
+.pill.door.closed{border-color:#2e9e5666}.pill.door.closed b{color:#7ee0a0}
+.pill.door.open{background:var(--red);border-color:#fff6;color:#fff;animation:doorpulse 1.2s ease-in-out infinite}
+@keyframes doorpulse{50%{box-shadow:0 0 0 4px #c5050c55}}
+@media (prefers-reduced-motion:reduce){.pill.door.open{animation:none}}
+.status.door{margin-top:0;margin-bottom:10px}.status.door.bad{background:var(--soft);color:var(--warn);font-weight:600}
+.spacer{flex:1}
+.chip{background:#ffffff14;color:#f1efee;border:1px solid #ffffff2e;border-radius:999px;padding:6px 14px;font:600 13px "Red Hat Text";cursor:pointer;min-height:34px}
+.chip:hover{background:#ffffff26}.chip[aria-pressed=true]{background:#ffffff33}
+.view{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:440px;overflow:auto;border-radius:8px}
+.view .frame{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.view img{display:block;max-width:100%;max-height:calc(100vh - 400px);min-height:300px;image-rendering:auto;box-shadow:0 0 0 1px #ffffff26,0 12px 32px #000a;border-radius:2px;background:#fff}
+.view.zoom{align-items:flex-start;justify-content:flex-start}.view.zoom img{max-width:none;max-height:none;min-height:0}
+.view.pick img{cursor:crosshair}
+.dir{font:700 11px "Red Hat Text";letter-spacing:.12em;text-transform:uppercase;color:#a8a6a4}
+.empty{color:#a8a6a4;text-align:center;max-width:36ch;font-size:15px}
+.empty b{display:block;color:#fff;font:700 20px "Red Hat Display";margin-bottom:6px}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:#1a191999;border-radius:8px;font:600 14px "Red Hat Text";color:#fff}
+.busy span{display:flex;gap:10px;align-items:center;background:#000a;padding:10px 16px;border-radius:999px}
+.busy span::before{content:"";width:16px;height:16px;border:2.5px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;gap:14px;font-size:13px;color:#cfccc9;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid #ffffffb3}
+.notes{font-size:13.5px;color:#d6d3d0;margin:0}.notes .w{color:#ff9a9d;display:block;margin-top:4px}
+/* panel cards */
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px #0000000d}
+.hd{display:flex;align-items:center;gap:10px;font:700 15px "Red Hat Display";margin-bottom:10px}
+.hd .r{margin-left:auto;font:500 13px "Red Hat Text";color:var(--mute)}
+.n{background:var(--red);color:#fff;width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;font:700 13px "Red Hat Text";flex:none}
+.drop{display:block;border:2px dashed #d9a3a5;background:var(--soft);border-radius:12px;padding:16px 14px;text-align:center;cursor:pointer;color:var(--mute);font-size:14px;position:relative}
+.drop:hover,.drop.over{border-color:var(--red)}
+.drop strong{color:var(--ink);display:block;font:700 16px "Red Hat Display";margin-bottom:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.files{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.files li{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;align-items:center;padding:4px 4px 4px 10px;border-radius:8px;background:#f4f2f0}
+.files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files select{min-height:34px;padding:4px 8px;font:600 13px "Red Hat Text"}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:#f4f2f0}
+.seg button{border:0;border-radius:7px;background:transparent;color:var(--ink);font:600 14px "Red Hat Text";min-height:40px;cursor:pointer;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 1px 3px #0003}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}
+.opt:hover{border-color:#d9a3a5}.opt:has(input:checked){border-color:var(--red);background:var(--soft);box-shadow:inset 0 0 0 1px var(--red)}
+.opt input{margin:3px 0 0;accent-color:var(--red)}.opt b{font-size:14.5px}.opt small{grid-column:2;color:var(--mute);line-height:1.4;font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14.5px;margin-top:8px}
+.row small{display:block;color:var(--mute);font-size:12.5px}
+.sub{font:700 13.5px "Red Hat Text";margin:0 0 6px}.grid2+.sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.fld .unit{position:relative}.fld .unit span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 13px "Red Hat Text";color:var(--mute);pointer-events:none}
+input[type=number],input[type=text],select{font:500 15px "Red Hat Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:40px;width:100%}
+.fld input{padding-right:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;font-size:14.5px;min-height:38px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--red);flex:none}
+.check small{color:var(--mute);font-size:12.5px}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;font:700 15.5px "Red Hat Text";min-height:50px;cursor:pointer;box-shadow:0 2px 0 var(--red2);width:100%;padding:0 14px}
+.go:hover:not(:disabled){background:#ad0409}.go:active{transform:translateY(1px);box-shadow:none}
+.go:disabled{opacity:.45;cursor:default}
+.go.alt{background:var(--panel);color:var(--red);border:1.5px solid var(--red);box-shadow:none}.go.alt:hover:not(:disabled){background:var(--soft)}
+.go.dark{background:#3a3838;box-shadow:0 2px 0 #1f1d1d}.go.dark:hover:not(:disabled){background:#2c2a2a}
+.actions{display:flex;flex-direction:column;gap:8px}
+.msg{font-size:14px;min-height:1.3em;margin:4px 0 0;text-align:center;color:var(--mute)}.msg.bad{color:var(--warn)}.msg.good{color:var(--ok)}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+summary{cursor:pointer;font:600 14px "Red Hat Text";color:var(--mute);padding:4px 0}
+summary:hover{color:var(--ink)}
+/* calibrator */
+.kgrid{display:grid;grid-template-columns:4.6em repeat(3,minmax(0,1fr)) 4.6em;gap:6px 8px;align-items:center}
+.kgrid .kh{font-size:12px;color:var(--mute);text-align:center}.kgrid .ks{font-weight:700}
+.kgrid input{text-align:right}.kgrid input.bad{border-color:var(--warn);background:var(--soft)}
+.kavg{font:500 14px "Red Hat Mono";text-align:right}
+.kres{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+.kres div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kres small{display:block;color:var(--mute);font-size:12.5px}.kres b{font:500 19px "Red Hat Mono";white-space:nowrap;letter-spacing:-.02em}
+.checks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.checks li{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:6px}
+.checks .ok::before{content:"✓";color:var(--ok);font-weight:700}.checks .w::before{content:"!";color:var(--amber);font-weight:700}.checks .x::before{content:"✕";color:var(--warn);font-weight:700}
+.kfig{position:relative;width:100%;aspect-ratio:1/1.02;max-height:calc(100vh - 330px);margin:0 auto}
+.kfig svg{position:absolute;inset:0;width:100%;height:100%}
+.kfixed{font-size:12.5px;color:#b9b6b3;margin:0}
+.dark-check{display:flex;align-items:center;gap:8px;color:#d6d3d0;font-size:14px}.dark-check input{width:17px;height:17px;accent-color:var(--red)}
+/* laser */
+.status{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f4f2f0;font-size:14px;margin-top:10px}
+.status i{width:10px;height:10px;border-radius:50%;background:#a8a6a4;flex:none}
+.status.ok i{background:#2e9e56}.status.bad i{background:var(--red)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px}
+.gallery button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left;font:600 12px "Red Hat Text";color:var(--ink)}
+.gallery button:hover{border-color:#d9a3a5}
+.gallery button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:var(--soft)}
+.gallery img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.gallery span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sum span{background:#f4f2f0;border-radius:8px;padding:5px 10px;font-size:13px;color:var(--mute)}.sum b{color:var(--ink);font:500 13px "Red Hat Mono"}
+.runrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prog{height:10px;border-radius:999px;background:#ece9e6;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.state{font:600 14px "Red Hat Text";margin-top:6px}
+.log{background:#141313;color:#e8e6e3;font:500 12.5px/1.5 "Red Hat Mono",monospace;border-radius:10px;padding:10px 12px;height:170px;overflow:auto;white-space:pre-wrap;margin:0}
+.lhead{display:flex;align-items:center;gap:8px;font:600 13px "Red Hat Text";color:#a8a6a4;text-transform:uppercase;letter-spacing:.08em}
+.lhead button{margin-left:auto}
+.banner{background:#3a1416;border:1px solid #6b2e30;color:#ffd6d7;border-radius:10px;padding:8px 12px;font-size:13.5px}
+/* fire dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(460px,92vw);box-shadow:0 24px 60px #0008}
+dialog::backdrop{background:#0009}
+dialog .dh{background:var(--red);color:#fff;padding:16px 20px;font:800 20px "Red Hat Display"}
+dialog .db{padding:16px 20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+dialog ul{margin:0;padding-left:20px}dialog li{margin:3px 0}
+dialog .job{white-space:pre-line;background:#f4f2f0;border-radius:10px;padding:10px 12px;font:500 13px "Red Hat Mono"}
+dialog input{font-size:20px;text-align:center;letter-spacing:.2em}
+dialog .df{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 18px}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="top"><div>
+    <div class="eyebrow"><span class="tag">ECE 453</span> University of Wisconsin–Madison</div>
+    <h1>Lab Tools</h1>
+  </div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t_g" aria-selected="true"><span class="num">1</span>Gerber to 70 × 70 images</button>
+    <button role="tab" id="t_c" aria-selected="false"><span class="num">2</span>Jig calibrator</button>
+    <button role="tab" id="t_l" aria-selected="false"><span class="num">3</span>Laser</button>
+  </nav>
+</header>
+<main>
+
+<!-- ============================================================ GERBER -->
+<section id="p_g" class="page">
+  <div class="stage" id="g_stage">
+    <div class="bar">
+      <div class="sw" role="group" aria-label="Side"><span class="lbl">Side</span><button id="g_top" aria-pressed="true">Top</button><button id="g_bot" aria-pressed="false">Bottom</button></div>
+      <div class="sw" role="group" aria-label="Layer"><span class="lbl">Layer</span><button id="g_cu" aria-pressed="true">Copper</button><button id="g_mk" aria-pressed="false" disabled title="Needs the solder-mask Gerber (.GTS / .GBS)">Solder mask</button></div>
+      <div class="sw" role="group" aria-label="Pass" id="g_passes" hidden><span class="lbl">Pass</span><button id="g_pA" aria-pressed="true">A</button><button id="g_pB" aria-pressed="false">B</button></div>
+      <span class="spacer"></span>
+      <button class="chip" id="g_zoom" aria-pressed="false">Zoom 1:1</button>
+    </div>
+    <div class="bar" id="g_meta" hidden></div>
+    <div class="view" id="g_view">
+      <div class="empty" id="g_empty"><b>No board loaded</b>Open the Gerber files Altium exports (copper, solder mask, board outline), or a .zip of them.</div>
+      <div class="frame" id="g_frame" hidden><span class="dir">▲ Back · toward the column</span><img id="g_img" alt="Laser image preview"><span class="dir">Front · toward you</span></div>
+      <div class="busy" id="g_busy" hidden><span>Rendering…</span></div>
+    </div>
+    <div class="legend"><span><i style="background:#181616"></i>laser burns</span><span><i style="background:#eeba8c"></i>copper kept</span><span><i style="background:#fff"></i>left alone</span><span><i style="background:#cdc9c5"></i>outside the board</span><span id="g_pickhint">Click the board to choose the laser area.</span></div>
+    <p class="notes" id="g_notes"></p>
+  </div>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="hd"><span class="n">1</span>Board files</div>
+      <label class="drop" id="g_drop"><input id="g_file" type="file" multiple accept=".gbr,.gtl,.gbl,.gts,.gbs,.gko,.gm,.gm1,.gm2,.gml,.zip,.ger,.art,.pho"><strong>Open Gerbers or a .zip</strong>Click to choose the files</label>
+      <ul class="files" id="g_files"></ul>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">2</span>Output</div>
+      <div class="seg" role="group" aria-label="Image size"><button id="g_fitF" aria-pressed="true">70 × 70 lens field</button><button id="g_fitB" aria-pressed="false">Board size only</button></div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="g_rot" checked> Rotate saved images 180° <small>(needed for ComMarker Studio on this Omni X)</small></label>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">3</span>Laser area</div>
+      <div class="seg" role="group" aria-label="Laser area"><button id="g_aR" aria-pressed="true">Inside the frame</button><button id="g_aW" aria-pressed="false">Whole board</button></div>
+      <p class="hint" style="margin-top:6px">Inside the frame is picked automatically on ViaGrid boards; click the preview to choose another area.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">4</span>What the laser removes</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="mode" value="iso" checked><b>Isolation band</b><small>A ring around each copper feature. Fastest.</small></label>
+        <label class="opt"><input type="radio" name="mode" value="ablate"><b>All non-copper</b><small>Everything that isn't a trace or pad. Cleanest board.</small></label>
+        <label class="opt"><input type="radio" name="mode" value="pos"><b>Copper (positive)</b><small>Black = copper, for processes that burn the copper areas.</small></label>
+      </div>
+      <div class="row" id="g_isoRow"><label for="g_iso">Isolation width<small>mm around copper</small></label><input id="g_iso" type="number" step="0.05" min="0.05" value="0.40"></div>
+      <div class="row"><label for="g_off">Copper offset<small>mm; + grows traces, − shrinks</small></label><input id="g_off" type="number" step="0.01" value="0.00"></div>
+      <div class="row"><label for="g_dpi">Resolution<small>pixels per inch</small></label><select id="g_dpi"><option>600</option><option selected>1200</option></select></div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="g_thru" checked> <span>Solder mask: skip through-holes and vias <small>(they stay covered)</small></span></label>
+    </div>
+    <div class="actions">
+      <button class="go" id="g_save" disabled>Save images to folder…</button>
+      <button class="go alt" id="g_toLaser" disabled>Burn with the Laser tab →</button>
+      <p class="msg" id="g_msg" role="status"></p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ CALIBRATOR -->
+<section id="p_c" class="page" hidden>
+  <div class="stage">
+    <div class="bar">
+      <div class="sw" role="group" aria-label="View"><span class="lbl">View</span><button id="c_vP" aria-pressed="true">Calibration plate</button><button id="c_vJ" aria-pressed="false">Jig</button></div>
+      <span class="spacer"></span>
+      <label class="dark-check" id="c_exRow"><input type="checkbox" id="c_ex"> Exaggerate distortion ×20</label>
+    </div>
+    <div class="kfig" id="c_figP"><svg id="c_cp" role="img" aria-label="Calibration plate with the measured square"></svg></div>
+    <div class="kfig" id="c_figJ" hidden><svg id="c_pv" role="img" aria-label="Jig top view"></svg></div>
+    <div class="legend" id="c_legP"><span><i style="background:#f4f2ef"></i>cal plate v5</span><span><i style="background:#b3ada7"></i>reading lines 1–3 (tabs)</span><span><i style="background:#e0262d"></i>burned square (from readings)</span><span><i style="background:#4a90d9"></i>reading, edge to line</span><span><i style="background:#5ad17f"></i>field centre</span></div>
+    <div class="legend" id="c_legJ" hidden><span><i style="background:#c9c6c2"></i>jig</span><span><i style="background:#4a90d9"></i>board pocket</span><span><i style="background:transparent;border:2px dashed #5ad17f"></i>measured laser field</span><span><i style="background:#ff6b6b"></i>engraving</span></div>
+    <p class="kfixed">Fixed in every build: M5 holes 5.12 mm at ±62.5 mm, counterbores 9.17 × 2 mm, pocket clearance 0.1 mm total on 75 × 75 (0.2 mm on 40 × 100), pocket floor 2.6 mm (board top 4.2 mm), plate 4 mm.</p>
+  </div>
+  <aside class="panel">
+    <div class="card">
+      <div class="hd"><span class="n">1</span>Burn the calibration square</div>
+      <div class="status door" id="c_door" role="status" aria-live="polite"><i></i><span>Door: checking…</span></div>
+      <p class="hint" style="margin-top:0">A plain 70 × 70 mm square centred on the laser field, on cal plate v5. It always burns with the fixed calibration settings (the same as ComMarker's): <span id="c_lset">–</span>. The field lens and flips come from the <b>Laser</b> tab. Close ComMarker Studio first.</p>
+      <div class="runrow" style="grid-template-columns:auto minmax(0,1fr);align-items:center;margin:0 0 8px"><button class="go alt" id="c_plate">Download cal plate v5 STL…</button><p class="msg" id="c_pmsg" role="status" style="text-align:left;margin:0"></p></div>
+      <div class="status" id="c_focusSt" role="status" aria-live="polite"><i></i><span>Not focused yet: put the plate under the head and press Focus.</span></div>
+      <button class="go alt" id="c_focus" style="margin:8px 0">Focus</button>
+      <div class="runrow"><button class="go alt" id="c_prev">Preview (door open)</button><button class="go" id="c_fire">Fire laser…</button></div>
+      <button class="go dark" id="c_abort" style="margin-top:8px" disabled>Abort</button>
+      <div class="prog"><i id="c_prog"></i></div>
+      <div class="state" id="c_state">Ready.</div>
+      <p class="msg bad" id="c_lmsg" role="status" style="text-align:left"></p>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">2</span>Jig</div>
+      <div class="seg" role="group" aria-label="Jig"><button id="c_j75" aria-pressed="true">75 × 75 board</button><button id="c_j40" aria-pressed="false">40 × 100 flip</button></div>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">3</span>Vernier readings<span class="r">mm, laser line to plate edge</span></div>
+      <div class="kgrid" id="c_grid"></div>
+      <p class="hint">Average several vernier readings for each point. <button class="chip" id="c_reset" style="color:var(--ink);background:#f4f2f0;border-color:var(--line);min-height:28px;padding:3px 10px;margin-left:6px">Use 27 Nov values</button></p>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">4</span>Result and checks</div>
+      <div class="kres"><div><small>Centre left/right</small><b id="c_rx">–</b></div><div><small>Centre front/back</small><b id="c_ry">–</b></div><div><small>Square</small><b id="c_rs">–</b></div></div>
+      <ul class="checks" id="c_checks"></ul>
+    </div>
+    <div class="actions">
+      <button class="go" id="c_save" disabled>Save jig STL…</button>
+      <p class="msg" id="c_msg" role="status"></p>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ LASER -->
+<section id="p_l" class="page" hidden>
+  <div class="stage">
+    <div class="banner">Drives the laser's USB controller directly (close ComMarker Studio first). <b>Dry run</b> fires nothing. <b>Preview</b> traces the job with the laser off (open the door to see it). A live run asks you to confirm with a Fire button and, on the Omni X, only runs with the door closed. Do not change the laser height.</div>
+    <div class="bar"><div class="sw" role="group" aria-label="Preview"><span class="lbl">Show</span><button id="l_vB" aria-pressed="true">Burn result</button><button id="l_vC" aria-pressed="false">Sent to laser</button></div><span class="pill">Job<b id="l_jobname">–</b></span><span class="pill">Time<b id="l_time">–</b></span><span class="pill">Burn<b id="l_len">–</b></span><span class="pill door" id="l_door" title="Laser door (Omni X)" role="status" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 15V2.5L10 1v14z" fill="currentColor" opacity=".85"/><path d="M10 2h3v13h-3" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8.2" cy="8.5" r=".9" fill="#282728"/></svg>Door<b>–</b></span></div>
+    <div class="view" style="min-height:360px"><svg id="l_svg" viewBox="-14 -12 98 96" style="width:100%;max-height:calc(100vh - 520px);min-height:320px"></svg></div>
+    <div class="lhead">Log <button class="chip" id="l_clear">Clear</button></div>
+    <pre class="log" id="l_log"></pre>
+  </div>
+  <aside class="panel">
+    <div class="card">
+      <div class="hd"><span class="n">1</span>Connect</div>
+      <label class="fld" style="margin-bottom:8px">Controller<select id="l_source"><option value="omnix">ComMarker Omni X (direct)</option><option value="fiber">BJJCZ LMC, fiber</option><option value="co2">BJJCZ LMC, CO2</option></select></label>
+      <button class="go dark" id="l_scan">Check USB connection</button>
+      <div class="status" id="l_status"><i></i><span>Not checked yet. Turn the laser on, close ComMarker Studio, then check.</span></div>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">2</span>What to burn</div>
+      <div class="seg" role="group" aria-label="Job"><button id="l_jSq" aria-pressed="true">Test square</button><button id="l_jIm" aria-pressed="false">Board image</button></div>
+      <div id="l_sqBox"><div class="row"><label for="l_size">Square size<small>centred, with a cross and an L for direction; 70 to calibrate</small></label><input id="l_size" type="number" step="1" value="20"></div></div>
+      <div id="l_imBox" hidden>
+        <div class="gallery" id="l_gallery"></div>
+        <p class="hint" id="l_imHint">Images come from the Gerber tab automatically.</p>
+        <label class="go alt" id="l_pngBtn" style="display:grid;place-items:center;min-height:40px;font-size:14px;margin-top:8px;position:relative">Open a PNG…<input id="l_png" type="file" accept=".png" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">3</span>Laser settings</div>
+      <label class="check sub"><input type="checkbox" id="l_cuOn" checked> Copper</label>
+      <div class="grid2">
+        <label class="fld" id="l_powerF">Power<span class="unit"><input id="l_power" type="number" step="1" value="30"><span>%</span></span></label>
+        <label class="fld" id="l_pulseF" hidden>Pulse width<span class="unit"><input id="l_pulse" type="number" step="0.5" min="1" value="1"><span>µs</span></span></label>
+        <label class="fld">Speed<span class="unit"><input id="l_speed" type="number" step="50" value="2000"><span>mm/s</span></span></label>
+        <label class="fld">Frequency<span class="unit"><input id="l_freq" type="number" step="1" value="60"><span>kHz</span></span></label>
+        <label class="fld">Passes<span class="unit"><input id="l_passes" type="number" step="1" min="1" value="1"><span>×</span></span></label>
+      </div>
+      <label class="check sub"><input type="checkbox" id="l_mkOn" checked> Solder mask</label>
+      <div class="grid2">
+        <label class="fld" id="l_mpowerF">Power<span class="unit"><input id="l_mpower" type="number" step="1" value="30"><span>%</span></span></label>
+        <label class="fld" id="l_mpulseF" hidden>Pulse width<span class="unit"><input id="l_mpulse" type="number" step="0.5" min="1" value="1"><span>µs</span></span></label>
+        <label class="fld">Speed<span class="unit"><input id="l_mspeed" type="number" step="50" value="2000"><span>mm/s</span></span></label>
+        <label class="fld">Frequency<span class="unit"><input id="l_mfreq" type="number" step="1" value="60"><span>kHz</span></span></label>
+        <label class="fld">Passes<span class="unit"><input id="l_mpasses" type="number" step="1" min="1" value="1"><span>×</span></span></label>
+      </div>
+      <details>
+        <summary>Advanced: field, direction, safety limit</summary>
+        <div class="grid2" style="margin-top:8px">
+          <label class="fld" id="l_maxF">Max power (safety)<span class="unit"><input id="l_max" type="number" step="1" value="50"><span>%</span></span></label>
+          <label class="fld">Lens field (scale)<span class="unit"><input id="l_field" type="number" step="0.01" value="70"><span>mm</span></span></label>
+          <label class="fld">Line interval<span class="unit"><input id="l_line" type="text" placeholder="1 px"><span>mm</span></span></label>
+          <label class="fld" id="l_flmF" title="The front-left half of the field (below the dashed diagonal from the back-left to the front-right corner) gets passes × this. 1 = off. Applies to copper and solder mask.">Front-left passes<span class="unit"><input id="l_flm" type="number" step="0.1" min="1" max="5" value="1"><span>×</span></span></label>
+          <label class="fld" id="l_lensF">Field lens (Omni X)<select id="l_lens"><option value="A">A: 70 × 70 mm</option><option value="B">B: 150 × 150 mm (approx.)</option></select></label>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px">
+          <label class="check"><input type="checkbox" id="l_fx"> Flip X</label><label class="check"><input type="checkbox" id="l_fy"> Flip Y</label><label class="check"><input type="checkbox" id="l_sw"> Swap X/Y</label>
+        </div>
+        <label class="fld" style="margin-top:6px">Correction file (.cor, optional)<input id="l_cor" type="text" placeholder="path to .cor"></label>
+        <p class="hint" id="l_omnixHint"><b>Omni X:</b> choose the <b>Field lens</b> that is fitted (A = 70 × 70, the same setting as in ComMarker). Lens A uses ComMarker's own scale and lens correction, measured from its 70 mm square, so Lens field 70 = ComMarker's millimetres. Burn the test square once to check the L points right (long leg) and back (short leg), and set the flips if it doesn't. If a 70 mm square measures e.g. 70.22, set Lens field to 70.22. The .cor file is ignored.</p>
+        <p class="hint" id="l_lmcHint"><b>Calibrate this tab once</b> (ComMarker's calibration doesn't apply here): burn a 70 mm test square on cal plate v5 and set the flips so the L points right (long leg) and back (short leg). Then set Lens field to the measured size, e.g. 70.22. That scales board images and squares alike. Images keep their true size from their DPI and are centred on the field. Loading ComMarker's .cor file below also gives the same lens-distortion correction.</p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="n">4</span>Run</div>
+      <div class="runrow"><button class="go alt" id="l_dry">Dry run</button><button class="go" id="l_fire">Fire laser…</button></div>
+      <button class="go alt" id="l_prev" style="margin-top:8px">Preview (laser off, door open)</button>
+      <button class="go dark" id="l_abort" style="margin-top:8px" disabled>Abort</button>
+      <div class="prog"><i id="l_prog"></i></div>
+      <div class="state" id="l_state">Ready.</div>
+      <p class="msg bad" id="l_msg" role="status" style="text-align:left"></p>
+    </div>
+  </aside>
+</section>
+</main>
+<footer class="credits">Designed by <b>Vidhya</b> - ECE453 FA/SP26 TA</footer>
+
+<dialog id="fire">
+  <div class="dh">The laser will fire</div>
+  <div class="db">
+    <div class="job" id="f_job"></div>
+    <ul><li>Door / shield closed, eye protection on</li><li>Plate or jig bolted down, board in the pocket</li><li>Laser height unchanged (don't touch the up/down buttons)</li></ul>
+  </div>
+  <div class="df"><button class="go alt" id="f_cancel">Cancel</button><button class="go" id="f_go">Fire</button></div>
+</dialog>
+
+<dialog id="pw" aria-labelledby="pw_h">
+  <div class="dh" id="pw_h">🔒 Jig calibrator</div>
+  <div class="db"><label for="pw_in" style="display:block;margin-bottom:6px">Enter the password to open this page.</label>
+    <input type="password" id="pw_in" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 15px 'Red Hat Text'">
+    <p class="msg bad" id="pw_err" role="status" style="text-align:left;margin:8px 0 0"></p></div>
+  <div class="df"><button class="go alt" id="pw_cancel">Cancel</button><button class="go" id="pw_go">Unlock</button></div>
+</dialog>
+
+<dialog id="focusWarn" role="alertdialog" aria-labelledby="fw_h" aria-describedby="fw_txt">
+  <div class="dh" id="fw_h">⚠ Focus failed</div>
+  <div class="db"><p id="fw_txt" style="margin:0"></p></div>
+  <div class="df" style="grid-template-columns:1fr"><button class="go" id="fw_ok">OK</button></div>
+</dialog>
+
+<dialog id="doorWarn" role="alertdialog" aria-labelledby="dw_h" aria-describedby="dw_txt">
+  <div class="dh" id="dw_h">⚠ The laser door is open</div>
+  <div class="db"><p id="dw_txt" style="margin:0"></p></div>
+  <div class="df" style="grid-template-columns:1fr"><button class="go" id="dw_ok">OK</button></div>
+</dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ready=new Promise(r=>{if(window.pywebview&&window.pywebview.api)r();else window.addEventListener('pywebviewready',()=>r())});
+const api=new Proxy({},{get:(_,n)=>async(...a)=>{await ready;return window.pywebview.api[n](...a)}});
+const press=(on,...ids)=>ids.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===on)));
+const pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+const dur=t=>t<60?'≈ '+Math.max(1,Math.round(t))+' s':'≈ '+(t/60).toFixed(1)+' min';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+let CFG={};
+
+/* ---------------- tabs */
+const TABS=[['t_g','p_g'],['t_c','p_c'],['t_l','p_l']];
+function showTab(t){TABS.forEach(([b,p])=>{$(b).setAttribute('aria-selected',String(b===t));$(p).hidden=b!==t});
+  if(t==='t_c')requestAnimationFrame(calDraw);if(t==='t_l')laserEnter()}
+/* Jig calibrator is password protected (checked in Python, once per session) */
+let calOk=false;
+async function openCal(){
+  if(calOk||await api.calib_unlocked()){calOk=true;showTab('t_c');return}
+  $('pw_in').value='';$('pw_err').textContent='';$('pw').showModal();$('pw_in').focus();
+}
+async function pwSubmit(){
+  const v=$('pw_in').value;if(!v){$('pw_err').textContent='Enter the password.';return}
+  $('pw_go').disabled=true;
+  try{if(await api.calib_unlock(v)){calOk=true;$('pw').close();showTab('t_c')}
+      else{$('pw_err').textContent='Wrong password.';$('pw_in').select()}}
+  finally{$('pw_go').disabled=false}
+}
+TABS.forEach(([b])=>$(b).onclick=()=>b==='t_c'?openCal():showTab(b));
+$('pw_go').onclick=pwSubmit;
+$('pw_in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwSubmit()}});
+$('pw_cancel').onclick=()=>$('pw').close();
+
+/* ================================================================ GERBER */
+const G={side:'top',pas:'A',layer:'copper',sum:null,seq:0,loaded:false,curView:null};
+function gSettings(){return{mode:document.querySelector('input[name=mode]:checked').value,iso:$('g_iso').value,offset:$('g_off').value,dpi:$('g_dpi').value,
+  area:pressed('g_aR')?'region':'all',fit:pressed('g_fitF')?'field':'board',rot180:$('g_rot').checked,skip_thru:$('g_thru').checked}}
+function gBusy(on){$('g_busy').hidden=!on}
+function gFiles(files){
+  $('g_files').innerHTML=files.map(f=>'<li><span title="'+esc(f.name)+'">'+esc(f.name)+(f.ok?'':' <small style="color:var(--warn)">(unreadable)</small>')+'</span><select data-n="'+esc(f.name)+'">'+
+    [['top','Top copper'],['bottom','Bottom copper'],['topmask','Top solder mask'],['bottommask','Bottom solder mask'],['outline','Board outline'],['ignore','Ignore']].map(([v,l])=>'<option value="'+v+'"'+(f.role===v?' selected':'')+'>'+l+'</option>').join('')+'</select></li>').join('');
+  $('g_files').querySelectorAll('select').forEach(s=>s.onchange=async()=>{gBusy(true);apply(await api.set_role(s.dataset.n,s.value))});
+}
+async function apply(sum){
+  if(!sum)return;
+  if(sum.ok===false&&sum.err){gBusy(false);$('g_msg').className='msg bad';$('g_msg').textContent=sum.err;return}
+  G.sum=sum;if(sum.files)gFiles(sum.files);
+  const has=s=>sum.files.some(f=>f.role===s&&f.ok);
+  $('g_top').disabled=!has('top');$('g_bot').disabled=!has('bottom');
+  if(!has(G.side)&&has(G.side==='top'?'bottom':'top'))G.side=G.side==='top'?'bottom':'top';
+  press(G.side==='top'?0:1,'g_top','g_bot');
+  await show();
+}
+async function show(){
+  const my=++G.seq;
+  if(!G.sum||!G.sum.files.length){gBusy(false);return}
+  const hasMask=G.sum.files.some(f=>f.role===G.side+'mask'&&f.ok);$('g_mk').disabled=!hasMask;
+  press(G.layer==='mask'&&hasMask?1:0,'g_cu','g_mk');
+  const v=await api.view(G.side,G.pas,G.layer);if(my!==G.seq)return;
+  gBusy(false);G.curView=v;
+  const ok=v.ok;$('g_empty').hidden=ok;$('g_frame').hidden=!ok;$('g_meta').hidden=!ok;
+  $('g_save').disabled=$('g_toLaser').disabled=!(G.sum.sides||[]).length||Object.keys(G.sum.errs||{}).length===G.sum.sides.length;
+  if(!ok){$('g_empty').innerHTML='<b>Can\'t make this image</b>'+esc(v.err||'');$('g_notes').textContent='';$('g_passes').hidden=true;return}
+  G.pas=v.pas;
+  $('g_img').src=v.img;
+  $('g_passes').hidden=v.passes.length<2;press(v.pas==='B'?1:0,'g_pA','g_pB');
+  $('g_view').classList.toggle('pick',v.pickable);$('g_pickhint').hidden=!v.pickable;
+  $('g_meta').innerHTML='<span class="pill">Size<b>'+esc(v.size)+'</b></span><span class="pill">Image<b>'+esc(v.px)+'</b></span><span class="pill">Burns<b>'+esc(v.burn)+'</b></span>';
+  $('g_notes').innerHTML=esc(v.features+(v.layer==='mask'?' solder-mask openings (black = mask removed)':' copper features')+(G.side==='bottom'?', mirrored (bottom is etched from above)':'')+'. '+v.note)+(v.warns||[]).map(w=>'<span class="w">⚠ '+esc(w)+'</span>').join('');
+}
+const _reconf=debounce(async()=>{const my=++G.seq;const s=await api.configure(gSettings());if(G.loaded&&my===G.seq)apply(s)},250);
+const reconfigure=()=>{if(G.loaded)gBusy(true);_reconf()};
+async function loadFiles(list){
+  if(!list.length)return;gBusy(true);$('g_msg').textContent='';
+  const files=await Promise.all([...list].map(async f=>({name:f.name,b64:await b64(f)})));
+  await api.configure(gSettings());
+  const s=await api.load_files(files);G.loaded=!!(s&&s.files&&s.files.length);G.pas='A';
+  G.side=s.files&&s.files.some(f=>f.role==='top'&&f.ok)?'top':'bottom';apply(s);
+}
+$('g_file').onchange=e=>loadFiles(e.target.files);
+// The app runs as admin, and then the page's own file picker does nothing: open a native dialog from Python instead.
+$('g_drop').addEventListener('click',async e=>{e.preventDefault();if(!$('g_busy').hidden)return;
+  $('g_msg').textContent='';await api.configure(gSettings());gBusy(true);
+  try{const s=await api.open_gerbers();if(!s){gBusy(false);return}
+    G.loaded=!!(s.files&&s.files.length);G.pas='A';G.side=s.files&&s.files.some(f=>f.role==='top'&&f.ok)?'top':'bottom';apply(s)}
+  catch(err){gBusy(false);$('g_msg').className='msg bad';$('g_msg').textContent='Could not open the files: '+err}});
+const dz=$('g_drop');['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',ev=>loadFiles(ev.dataTransfer.files));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(!$('p_g').hidden)loadFiles(e.dataTransfer.files)});
+$('g_top').onclick=()=>{G.side='top';press(0,'g_top','g_bot');show()};
+$('g_bot').onclick=()=>{G.side='bottom';press(1,'g_top','g_bot');show()};
+$('g_cu').onclick=()=>{G.layer='copper';show()};
+$('g_mk').onclick=()=>{G.layer='mask';show()};
+$('g_pA').onclick=()=>{G.pas='A';press(0,'g_pA','g_pB');show()};
+$('g_pB').onclick=()=>{G.pas='B';press(1,'g_pA','g_pB');show()};
+$('g_zoom').onclick=()=>{const z=!pressed('g_zoom');$('g_zoom').setAttribute('aria-pressed',String(z));$('g_view').classList.toggle('zoom',z)};
+$('g_fitF').onclick=()=>{press(0,'g_fitF','g_fitB');reconfigure()};$('g_fitB').onclick=()=>{press(1,'g_fitF','g_fitB');reconfigure()};
+$('g_aR').onclick=()=>{press(0,'g_aR','g_aW');reconfigure()};$('g_aW').onclick=()=>{press(1,'g_aR','g_aW');reconfigure()};
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{$('g_isoRow').hidden=gSettings().mode!=='iso';reconfigure()});
+['g_iso','g_off','g_dpi'].forEach(id=>$(id).addEventListener('input',reconfigure));
+$('g_thru').onchange=reconfigure;
+$('g_rot').onchange=()=>api.configure(gSettings());   // only changes the saved files, not the preview
+$('g_img').onclick=async e=>{
+  if(!G.curView||!G.curView.pickable)return;
+  const r=$('g_img').getBoundingClientRect();const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
+  gBusy(true);const s=await api.pick(G.side,G.pas,u,v);
+  if(s&&s.changed)apply(s);else{gBusy(false);if(s&&s.msg){$('g_msg').className='msg';$('g_msg').textContent=s.msg}}
+};
+$('g_save').onclick=async()=>{const m=$('g_msg');m.className='msg';m.textContent='Saving…';const r=await api.save_images();
+  m.className='msg '+(r.ok?'good':(r.msg?'bad':''));m.textContent=r.msg||''};
+$('g_toLaser').onclick=()=>{L.job='image';L.pickFirst=true;showTab('t_l')};
+
+/* ================================================================ CALIBRATOR */
+const Cal={jig:'75',last:null};
+const POS=28,K={HOLE:5.14,CB:11*5/6,FS:70};
+function calBuild(sides,vals){
+  $('c_grid').innerHTML='<span></span><span class="kh">1</span><span class="kh">2</span><span class="kh">3</span><span class="kh">avg</span>'+
+    sides.map(([s,pts],i)=>'<span class="ks">'+s+'</span>'+pts.map((p,j)=>'<input type="text" inputmode="decimal" id="c_v'+i+j+'" title="'+s+' side, '+p+'" aria-label="'+s+' side, '+p+'" placeholder="'+p+'" value="'+(vals[i][j]==null?'':Number(vals[i][j]).toFixed(2))+'">').join('')+'<span class="kavg" id="c_a'+i+'">–</span>').join('');
+}
+const calRead=()=>[0,1,2,3].map(i=>[0,1,2].map(j=>$('c_v'+i+j).value));
+const calUpdate=debounce(async()=>{
+  const v=calRead(),r=await api.calib(v,Cal.jig);Cal.last=r;
+  r.avg.forEach((a,i)=>$('c_a'+i).textContent=a==null?'–':a.toFixed(3));
+  v.forEach((row,i)=>row.forEach((x,j)=>{const n=parseFloat(String(x).replace(',','.'));$('c_v'+i+j).classList.toggle('bad',!(n>20&&n<70))}));
+  if(r.ok){$('c_rx').textContent=Math.abs(r.cx).toFixed(2)+(r.cx>=0?' R':' L');$('c_ry').textContent=Math.abs(r.cy).toFixed(2)+(r.cy>=0?' back':' front');$('c_rs').textContent=r.w.toFixed(2)+' × '+r.h.toFixed(2)}
+  else $('c_rx').textContent=$('c_ry').textContent=$('c_rs').textContent='–';
+  $('c_checks').innerHTML=r.checks.map(([k,t])=>'<li class="'+k+'">'+esc(t)+'</li>').join('');
+  $('c_save').disabled=r.blocked;$('c_save').textContent='Save jig STL ('+(Cal.jig==='75'?'75 × 75':'40 × 100 flip')+')…';
+  calDraw();
+},120);
+function calDraw(){const r=Cal.last;if($('p_c').hidden)return;if(!$('c_figP').hidden)drawPlate(r);else drawJig(r)}
+function drawPlate(r){
+  const sv=$('c_cp'),W=sv.clientWidth||600,H=sv.clientHeight||600,E=$('c_ex').checked?20:1;
+  const s=Math.min(W,H)/212,fs=s<2.4?10:12,X=x=>(W/2+x*s).toFixed(1),Y=y=>(H/2-y*s).toFixed(1),L=d=>(d*s).toFixed(1);
+  const t=(x,y,str,a,c,extra)=>'<text x="'+X(x)+'" y="'+Y(y)+'" text-anchor="'+(a||'middle')+'" fill="'+(c||'#1f1d1d')+'" font-family="Red Hat Text" '+(extra||'')+'>'+str+'</text>';
+  let o='<rect x="'+X(-80)+'" y="'+Y(80)+'" width="'+L(160)+'" height="'+L(160)+'" rx="'+L(4)+'" fill="#f4f2ef" stroke="#8f8a86"/>';
+  for(const p of[-POS,0,POS])for(const[x0,y0,w,h]of[[p-4,86,8,7],[p-4,-79,8,7],[-86,p+4,7,8],[79,p+4,7,8]])o+='<rect x="'+X(x0)+'" y="'+Y(y0)+'" width="'+L(w)+'" height="'+L(h)+'" fill="#f4f2ef" stroke="#8f8a86"/>';
+  o+='<rect x="'+X(-79.6)+'" y="'+Y(79.6)+'" width="'+L(159.2)+'" height="'+L(159.2)+'" rx="'+L(3.6)+'" fill="#f4f2ef"/>';
+  const gl=(x0,y0,x1,y1)=>'<path d="M'+X(x0)+','+Y(y0)+'L'+X(x1)+','+Y(y1)+'" stroke="#b3ada7" stroke-width="'+Math.max(1,L(0.4))+'"/>';
+  for(const p of[-POS,0,POS])o+=gl(p,30,p,86)+gl(p,-30,p,-86)+gl(30,p,86,p)+gl(-30,p,-86,p);
+  for(const a of[-1,1])for(const b of[-1,1])o+='<circle cx="'+X(a*62.5)+'" cy="'+Y(b*62.5)+'" r="'+L(K.CB/2)+'" fill="#d9d5d1"/><circle cx="'+X(a*62.5)+'" cy="'+Y(b*62.5)+'" r="'+L(K.HOLE/2)+'" fill="#282728"/>';
+  const sc=(x0,y0,x1,y1)=>'<path d="M'+X(x0)+','+Y(y0)+'L'+X(x1)+','+Y(y1)+'" stroke="#c4bfba" stroke-width="'+Math.max(1,L(0.6))+'"/>';
+  for(const a of[-1,1])for(const b of[-1,1]){o+=sc(a*28,b*13,a*45,b*13)+sc(b*13,a*28,b*13,a*45)}
+  o+='<path d="M'+X(-5)+','+Y(0)+'H'+X(5)+'M'+X(0)+','+Y(-5)+'V'+Y(5)+'" stroke="#8f8a86" stroke-width="1.5"/>';
+  const lab='font-size="'+fs+'" class="klab"';
+  o+=t(-14,58,'▲ BACK','middle','#8f8a86',lab+' font-weight="700"')+t(-14,52,'toward the column','middle','#8f8a86',lab)+
+     t(14,-61,'FRONT','middle','#8f8a86',lab+' font-weight="700"')+t(14,-67,'toward you','middle','#8f8a86',lab)+t(-14,-61,'ECE453 CAL v5','middle','#8f8a86',lab);
+  if(r&&r.ok){
+    const v=r.v,cx=r.cx,cy=r.cy,ex=(val,ideal)=>ideal+(val-ideal)*E;
+    const pts={L:v[0].map((d,i)=>[ex(-80+d,cx-35),[-POS,0,POS][i]]),R:v[1].map((d,i)=>[ex(80-d,cx+35),[POS,0,-POS][i]]),
+               F:v[2].map((d,i)=>[[POS,0,-POS][i],ex(-80+d,cy-35)]),B:v[3].map((d,i)=>[[-POS,0,POS][i],ex(80-d,cy+35)])};
+    const line=(p,q)=>({p,q});const xs=(a,b)=>{const[x1,y1]=a.p,[x2,y2]=a.q,[x3,y3]=b.p,[x4,y4]=b.q;const d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+      return[((x1*y2-y1*x2)*(x3-x4)-(x1-x2)*(x3*y4-y3*x4))/d,((x1*y2-y1*x2)*(y3-y4)-(y1-y2)*(x3*y4-y3*x4))/d]};
+    const lL=line(pts.L[0],pts.L[2]),lR=line(pts.R[0],pts.R[2]),lF=line(pts.F[0],pts.F[2]),lB=line(pts.B[0],pts.B[2]);
+    const c=[xs(lL,lF),xs(lF,lR),xs(lR,lB),xs(lB,lL)];
+    o+='<path d="M'+c.map(([x,y])=>X(x)+','+Y(y)).join('L')+'Z" fill="none" stroke="#e0262d" stroke-width="2"/>';
+    const dim=(x0,y0,x1,y1,val,lx,ly,anc)=>'<path d="M'+X(x0)+','+Y(y0)+'L'+X(x1)+','+Y(y1)+'" stroke="#4a90d9" stroke-width="1.4" marker-end="url(#c_ah)"/>'+
+      '<circle cx="'+X(x1)+'" cy="'+Y(y1)+'" r="3" fill="#e0262d"/>'+t(lx,ly,val.toFixed(2),anc,'#1d5fa8','font-size="'+fs+'" font-family="Red Hat Mono,monospace" class="klab"');
+    pts.L.forEach(([x,y],i)=>o+=dim(-80,y,x,y,v[0][i],-79,y+1.6,'start'));
+    pts.R.forEach(([x,y],i)=>o+=dim(80,y,x,y,v[1][i],79,y+1.6,'end'));
+    pts.F.forEach(([x,y],i)=>o+=dim(x,-80,x,y,v[2][i],x+1.6,-78,'start'));
+    pts.B.forEach(([x,y],i)=>o+=dim(x,80,x,y,v[3][i],x+1.6,76.5,'start'));
+    const av=r.av;
+    o+=t(-94,0,'avg '+av[0].toFixed(3),'middle','#e4e2e0','font-size="12" transform="rotate(-90 '+X(-94)+' '+Y(0)+')"')+
+       t(94,0,'avg '+av[1].toFixed(3),'middle','#e4e2e0','font-size="12" transform="rotate(90 '+X(94)+' '+Y(0)+')"')+
+       t(0,-95,'avg '+av[2].toFixed(3),'middle','#e4e2e0','font-size="12"')+t(0,91,'avg '+av[3].toFixed(3),'middle','#e4e2e0','font-size="12"');
+    o+='<path d="M'+X(0)+','+Y(0)+'L'+X(cx)+','+Y(cy)+'" stroke="#5ad17f" stroke-width="1.5" stroke-dasharray="4 3"/>'+
+       '<circle cx="'+X(cx)+'" cy="'+Y(cy)+'" r="5" fill="none" stroke="#2e9e56" stroke-width="2.2"/>'+
+       t(cx,cy-9,'centre '+Math.abs(cx).toFixed(2)+(cx>=0?' R':' L')+', '+Math.abs(cy).toFixed(2)+(cy>=0?' back':' front'),'middle','#1f6b3a','font-size="13" font-weight="700" class="klab"')+
+       t(cx,cy-16,'square '+r.w.toFixed(2)+' × '+r.h.toFixed(2)+' mm','middle','#7a2020','font-size="12" class="klab"');
+  }
+  sv.innerHTML='<defs><marker id="c_ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8Z" fill="#4a90d9"/></marker><style>.klab{paint-order:stroke;stroke:#f4f2ef;stroke-width:4px}</style></defs>'+o;
+}
+function drawJig(r){
+  const sv=$('c_pv');if(!r||!r.ok||!r.jigdraw){sv.innerHTML='';return}
+  const g=r.jigdraw,W=sv.clientWidth||600,H=sv.clientHeight||600,ext=Math.max(g.pw,g.ph)+16,s=Math.min(W,H)/ext,ox=-W/2/s,oy=g.poy+H/2/s;
+  const X=x=>((x-ox)*s).toFixed(1),Y=y=>((oy-y)*s).toFixed(1);
+  const P=(polys,attr)=>'<path d="'+polys.map(p=>'M'+p.map(([x,y])=>X(x)+','+Y(y)).join('L')+'Z').join('')+'" fill-rule="evenodd" '+attr+'/>';
+  sv.innerHTML=P(g.plate,'fill="#c9c6c2"')+P(g.cbs,'fill="#a9a5a1"')+P(g.cut,'fill="#8f8a86"')+P(g.pocket,'fill="#4a90d9"')+P(g.eng,'fill="#ff6b6b"')+
+    '<rect x="'+X(r.cx-K.FS/2)+'" y="'+Y(r.cy+K.FS/2)+'" width="'+(K.FS*s).toFixed(1)+'" height="'+(K.FS*s).toFixed(1)+'" fill="none" stroke="#5ad17f" stroke-width="2" stroke-dasharray="7 5"/>'+
+    '<text x="'+X(0)+'" y="'+Y(g.poy-g.ph/2)+'" dy="16" text-anchor="middle" font-size="13" fill="#e4e2e0" font-family="Red Hat Text">FRONT (toward you)</text>';
+}
+const setJig=j=>{Cal.jig=j;press(j==='75'?0:1,'c_j75','c_j40');calUpdate()};
+$('c_j75').onclick=()=>setJig('75');$('c_j40').onclick=()=>setJig('40');
+$('c_grid').addEventListener('input',calUpdate);
+const setCalView=p=>{press(p?0:1,'c_vP','c_vJ');$('c_figP').hidden=$('c_legP').hidden=$('c_exRow').hidden=!p;$('c_figJ').hidden=$('c_legJ').hidden=p;requestAnimationFrame(calDraw)};
+$('c_vP').onclick=()=>setCalView(true);$('c_vJ').onclick=()=>setCalView(false);$('c_ex').onchange=calDraw;
+$('c_plate').onclick=async()=>{const m=$('c_pmsg');m.className='msg';m.textContent='';const r=await api.save_cal_plate();
+  m.className='msg '+(r.ok?'good':(r.msg?'bad':''));m.textContent=r.msg||''};
+$('c_reset').onclick=()=>{calBuild(CFG.sides,CFG.default_readings);calUpdate()};
+$('c_save').onclick=async()=>{const m=$('c_msg');m.className='msg';m.textContent='Building the solid…';const r=await api.save_stl(calRead(),Cal.jig);
+  m.className='msg '+(r.ok?'good':(r.msg?'bad':''));m.textContent=r.msg||''};
+new ResizeObserver(calDraw).observe($('c_figP'));new ResizeObserver(calDraw).observe($('c_figJ'));
+
+/* ================================================================ LASER */
+const L={job:'square',image:null,images:[],logN:0,pickFirst:false,usb:null};
+const LF=[['power','l_power',30],['pulse','l_pulse',1],['speed','l_speed',2000],['freq','l_freq',60],['passes','l_passes',1],['mask_power','l_mpower',30],['mask_pulse','l_mpulse',1],['mask_speed','l_mspeed',2000],['mask_freq','l_mfreq',60],['mask_passes','l_mpasses',1],['size','l_size',20],['field','l_field',70],['max_power','l_max',50],['line','l_line',''],['cor','l_cor',''],['source','l_source','omnix'],['lens','l_lens','A'],['fl_mult','l_flm',1]];
+const isOmni=()=>$('l_source').value==='omnix';
+function lCtrl(){const o=isOmni();$('l_powerF').hidden=$('l_mpowerF').hidden=o;$('l_maxF').hidden=o;$('l_pulseF').hidden=$('l_mpulseF').hidden=!o;$('l_prev').hidden=!o;$('l_lensF').hidden=!o;$('l_flmF').hidden=!o;$('c_prev').hidden=!o;$('c_focus').hidden=$('c_focusSt').hidden=!o;
+  $('l_door').hidden=$('c_door').hidden=!o;
+  $('l_omnixHint').hidden=!o;$('l_lmcHint').hidden=o}
+const overMax=o=>o.source!=='omnix'&&parseFloat(o.power)>parseFloat(o.max_power);
+const lSet=o=>(o.source==='omnix'?o.pulse+' µs':o.power+'%')+' · '+o.speed+' mm/s · '+o.freq+' kHz · '+o.passes+' pass(es)';
+// the settings one step of the job runs with (copper, or the solder-mask set)
+const stepOpts=(o,s)=>s.mask?Object.assign({},o,{power:o.mask_power,pulse:o.mask_pulse,speed:o.mask_speed,freq:o.mask_freq,passes:o.mask_passes}):o;
+function overMsg(o,j){const b=j.stages.map(s=>stepOpts(o,s)).find(overMax);return b?'Power '+b.power+'% is above Max power '+b.max_power+'% (Laser tab, Advanced): the laser will not fire.':''}
+const LB=[['flip_x','l_fx'],['flip_y','l_fy'],['swap_xy','l_sw']];
+function lOpts(){const o={job:L.job,image:L.image,copper_on:$('l_cuOn').checked,mask_on:$('l_mkOn').checked};LF.forEach(([k,id])=>o[k]=$(id).value);LB.forEach(([k,id])=>o[k]=$(id).checked);return o}
+function lJob(){press(L.job==='square'?0:1,'l_jSq','l_jIm');$('l_sqBox').hidden=L.job!=='square';$('l_imBox').hidden=L.job==='square';lSummary()}
+async function laserEnter(){
+  L.images=await api.laser_images();
+  if(L.pickFirst&&L.images.length){L.image=L.images[0].name;L.pickFirst=false}
+  if(L.image&&!L.images.some(i=>i.name===L.image))L.image=null;
+  $('l_gallery').innerHTML=L.images.map(i=>'<button data-n="'+esc(i.name)+'" aria-pressed="'+(i.name===L.image)+'"><img src="'+i.thumb+'" alt=""><span title="'+esc(i.name)+'">'+esc(i.label)+'</span></button>').join('');
+  $('l_imHint').textContent=L.images.length?'Shown as the board sits in the machine (not rotated: the laser tab places it directly).':'No images yet: open the Gerbers in tab 1, or open a PNG.';
+  $('l_gallery').querySelectorAll('button').forEach(b=>b.onclick=()=>{L.image=b.dataset.n;$('l_gallery').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));lSummary()});
+  lJob();
+}
+const lSummary=debounce(async()=>{
+  const o=lOpts();lDraw(o);cSet();
+  if(L.job==='image'&&!L.image){$('l_jobname').textContent='choose an image';$('l_time').textContent=$('l_len').textContent='–';return}
+  const j=await api.laser_job(o);
+  if(!j.ok){$('l_jobname').textContent='–';$('l_time').textContent=$('l_len').textContent='–';$('l_msg').textContent=j.msg;return}
+  $('l_msg').textContent=overMsg(o,j);$('l_jobname').textContent=j.label;$('l_time').textContent=dur(j.seconds);$('l_len').textContent=j.length+' mm';
+},200);
+function lDraw(o){
+  const F=parseFloat(o.field)||70,S=parseFloat(o.size)||20,k=70/F;  // the field is drawn as a 70-unit box
+  const ctrl=L.view==='ctrl',fx=!!o.flip_x,fy=!!o.flip_y,sw=!!o.swap_xy;
+  // "Sent to laser": the job after Flip X / Flip Y / Swap X/Y, in the controller's own axes (+X right, +Y up).
+  // Same order as the laser code: flips first, then the swap.  (SVG applies the right-most transform first.)
+  const T=ctrl?((sw?'matrix(0,-1,-1,0,70,70) ':'')+(fx?'translate(70,0) scale(-1,1) ':'')+(fy?'translate(0,70) scale(1,-1)':'')):'';
+  let s='<rect x="0" y="0" width="70" height="70" fill="#fff" stroke="#ffffff55" stroke-width=".3"/>';
+  for(let i=10;i<70;i+=10)s+='<path d="M'+i+',0V70M0,'+i+'H70" stroke="#00000010" stroke-width=".2"/>';
+  let g='';
+  if(L.job==='square'){
+    const c=F/2,a=c-S/2,b=c+S/2,kk=Math.min(3,S/10),l=Math.min(9,S/3),p=(x,y)=>(x*k).toFixed(2)+','+((F-y)*k).toFixed(2);
+    g+='<path d="M'+p(a,a)+'L'+p(b,a)+'L'+p(b,b)+'L'+p(a,b)+'Z M'+p(c-3,c)+'L'+p(c+3,c)+'M'+p(c,c-3)+'L'+p(c,c+3)+'M'+p(a+kk,a+kk+l*.66)+'L'+p(a+kk,a+kk)+'L'+p(a+kk+l,a+kk)+'" fill="none" stroke="#c5050c" stroke-width=".5"/>';
+  }else{let im=L.images.find(i=>i.name===L.image);
+    if(im&&im.mask&&!o.copper_on&&o.mask_on)im=L.images.find(i=>i.name===im.mask);   // copper off: the mask is what burns
+    if(im){const w=(im.mm||F)*k,o0=(70-w)/2;g+='<image href="'+im.thumb+'" x="'+o0.toFixed(3)+'" y="'+o0.toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'" preserveAspectRatio="none"/>'}}
+  s+='<g id="l_job" transform="'+T+'">'+g+'</g>';
+  const flm=parseFloat(o.fl_mult)||1;
+  // the front-left / back-right split: diagonal from the back-left corner to the front-right corner (burn view)
+  if(!ctrl&&flm>1&&o.source==='omnix')s+='<path d="M0,0L70,70" stroke="#c5050c" stroke-width=".4" stroke-dasharray="1.5 1"/>'+
+    '<text x="17" y="56" text-anchor="middle" font-size="3" fill="#c5050c" font-family="Red Hat Text" font-weight="700">×'+flm+' passes</text>';
+  const lab=(x,y,t,rot)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="3" fill="#a8a6a4" font-family="Red Hat Text" font-weight="700" letter-spacing=".3"'+(rot?' transform="rotate('+rot+' '+x+' '+y+')"':'')+'>'+t+'</text>';
+  if(!ctrl)s+=lab(35,-4,'▲ BACK · COLUMN')+lab(35,76,'FRONT · YOU')+lab(-4,35,'LEFT',-90)+lab(74,35,'RIGHT',90)+
+    '<text x="0" y="81" font-size="2.6" fill="#8f8a86" font-family="Red Hat Text">'+F+' × '+F+' mm lens field · what the laser burns once the flips are right</text>';
+  else s+=lab(35,-4,'▲ CONTROLLER +Y')+lab(55,76,'CONTROLLER +X ▶')+
+    '<text x="0" y="81" font-size="2.6" fill="#8f8a86" font-family="Red Hat Text">Sent to the controller'+(fx||fy||sw?' with '+[fx&&'Flip X',fy&&'Flip Y',sw&&'Swap X/Y'].filter(Boolean).join(' + '):' unchanged (no flips set)')+'</text>';
+  $('l_svg').innerHTML=s;
+}
+L.view='burn';
+$('l_vB').onclick=()=>{L.view='burn';press(0,'l_vB','l_vC');lDraw(lOpts())};
+$('l_vC').onclick=()=>{L.view='ctrl';press(1,'l_vB','l_vC');lDraw(lOpts())};
+$('l_jSq').onclick=()=>{L.job='square';lJob()};$('l_jIm').onclick=()=>{L.job='image';lJob()};
+LF.forEach(([,id])=>$(id).addEventListener('input',lSummary));['l_cuOn','l_mkOn'].forEach(id=>$(id).addEventListener('change',lSummary));LB.forEach(([,id])=>$(id).addEventListener('change',()=>{lDraw(lOpts());lSummary()}));
+$('l_pngBtn').addEventListener('click',async e=>{e.preventDefault();const r=await api.open_png();if(!r)return;
+  if(!r.ok){$('l_msg').textContent=r.msg;return}L.image=r.name;L.job='image';await laserEnter()});
+$('l_png').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=await api.add_png(f.name,await b64(f));
+  if(!r.ok){$('l_msg').textContent=r.msg;return}L.image=r.name;L.job='image';await laserEnter()};
+$('l_scan').onclick=async()=>{const st=$('l_status');st.className='status';st.lastElementChild.textContent='Checking…';const r=await api.laser_scan();
+  st.className='status '+(r.found?'ok':'bad');
+  if(r.kind==='omnix'){if($('l_source').value!=='omnix'){$('l_source').value='omnix';lCtrl();lSummary()}
+    st.lastElementChild.textContent=r.found?r.lines.join(' '):'Omni X found, but it did not answer: '+r.lines.join(' ')+' Close ComMarker Studio and check again.'}
+  else st.lastElementChild.textContent=r.found?'Laser controller found (BJJCZ LMC, 9588:9899).':(r.rc===2?'Laser not found. Is it on and plugged in, with ComMarker\'s Cypress driver (Omni X) or WinUSB (LMC) installed? See README.':'USB check failed: see the log.')};
+function lRunning(on){$('l_dry').disabled=$('l_fire').disabled=$('l_prev').disabled=$('l_scan').disabled=on;$('l_abort').disabled=!on;
+  $('c_prev').disabled=$('c_fire').disabled=$('c_focus').disabled=on;$('c_abort').disabled=!on}
+$('l_source').addEventListener('change',()=>{lCtrl();lSummary()});
+// calibration-square settings, fixed (from cal_settings.png, ComMarker): 2000 mm/s, 60 kHz, 1 µs, 1 pass
+function calOpts(){return Object.assign(lOpts(),{speed:'2000',freq:'60',pulse:'1',passes:'1',job:'calsquare'})}
+function lMsg(t,cal){$(cal?'c_lmsg':'l_msg').textContent=t}
+async function lPreview(o,cal){lMsg('',cal);$('l_state').textContent=$('c_state').textContent='Starting preview…';$('l_prog').style.width=$('c_prog').style.width='0';
+  const r=await api.laser_preview(o);if(!r.ok){lMsg(r.msg,cal);return}lRunning(true);poll()}
+$('l_prev').onclick=()=>lPreview(lOpts(),false);
+$('c_prev').onclick=()=>lPreview(calOpts(),true);
+$('c_abort').onclick=()=>api.laser_abort();
+/* ---- autofocus (Omni X): ComMarker's Focus button */
+function focusSt(cls,t){const s=$('c_focusSt');s.className='status'+(cls?' '+cls:'');s.lastElementChild.textContent=t}
+$('c_focus').onclick=async()=>{
+  lMsg('',true);lRunning(true);$('c_focus').textContent='Focusing…';focusSt('','Focusing: measuring the height and moving the head…');
+  $('l_state').textContent=$('c_state').textContent='Focusing…';
+  let r;try{r=await api.laser_focus()}catch(e){r={ok:false,msg:'Focus failed: '+e}}
+  $('c_focus').textContent='Focus';lRunning(false);poll();
+  if(r.ok){focusSt('ok','Focused at '+r.height.toFixed(2)+' mm.');return}
+  focusSt('bad',r.range?'Height out of range: not focused.':r.msg);
+  $('fw_h').textContent=r.range?'⚠ Height out of range':'⚠ Focus failed';
+  $('fw_txt').textContent=r.msg+(r.range?'':' Close ComMarker Studio if it is open, and check the laser is on.');
+  if(!$('focusWarn').open)$('focusWarn').showModal();$('fw_ok').focus();
+};
+$('fw_ok').onclick=()=>$('focusWarn').close();
+function cSet(){const o=calOpts();$('c_lset').textContent=o.source==='omnix'?lSet(o)+', lens '+o.lens:lSet(o)}
+
+/* ---- laser door (Omni X): live indicator + warnings */
+let doorState='unknown',doorBusy=false;
+function setDoor(d){
+  doorState=d||'unknown';const show=isOmni();
+  const p=$('l_door');p.hidden=!show;p.className='pill door '+doorState;
+  p.lastElementChild.textContent=doorState==='open'?'OPEN':doorState==='closed'?'closed':'–';
+  p.title=doorState==='unknown'?'Door state unknown: laser off or unplugged, or ComMarker Studio is using it':'Laser door is '+doorState;
+  const c=$('c_door');c.hidden=!show;c.className='status door '+(doorState==='open'?'bad':doorState==='closed'?'ok':'');
+  c.lastElementChild.textContent=doorState==='open'?'Door OPEN: preview only. Close it to fire.':
+    doorState==='closed'?'Door closed: ready to fire.':'Door: unknown (laser off or unplugged, or ComMarker Studio is using it).';
+  // the door opened while the FIRE box was up: cancel it and warn
+  if(doorState==='open'&&fireJob&&fireJob.o.source==='omnix'&&$('fire').open){const fj=fireJob;fireJob=null;$('fire').close();doorWarn('before',fj.cal)}
+}
+function doorWarn(when,cal){
+  const t=when==='during'?'The laser door was opened while the laser was firing, so the job was stopped straight away. Check the part, close the door, and start the job again.':
+    'The Omni X will not fire with the door open. Close the laser door, then press Fire again.';
+  $('dw_txt').textContent=t;lMsg(when==='during'?'Stopped: the door was opened during the job.':'Not fired: the laser door is open.',cal);
+  if(!$('doorWarn').open)$('doorWarn').showModal();$('dw_ok').focus();
+}
+$('dw_ok').onclick=()=>$('doorWarn').close();
+async function doorCheck(){
+  if(doorBusy)return doorState;doorBusy=true;
+  try{const r=await api.laser_door();setDoor(r.door)}catch(e){setDoor('unknown')}finally{doorBusy=false}
+  return doorState;
+}
+setInterval(()=>{if(isOmni()&&(!$('p_l').hidden||!$('p_c').hidden))doorCheck()},1000);
+async function lStart(live,confirm,o,cal){
+  o=o||lOpts();lMsg('',cal);$('l_state').textContent=$('c_state').textContent=live?'Starting…':'Starting dry run…';
+  $('l_prog').style.width=$('c_prog').style.width='0';const r=await api.laser_run(o,live,confirm||'');
+  if(!r.ok){$('l_state').textContent=$('c_state').textContent='Ready.';if(r.door==='open'){setDoor('open');doorWarn('before',cal)}else lMsg(r.msg,cal);return}
+  lRunning(true);poll();
+}
+$('l_dry').onclick=()=>lStart(false);
+let fireJob=null;   // {o, cal}: the job the FIRE dialog will start
+let asking=false;   // one confirmation at a time (double-clicks, Enter on the Fire button)
+async function askFire(o,cal){
+  if(asking||$('fire').open)return;asking=true;
+  try{
+    if(o.source==='omnix'&&await doorCheck()==='open'){doorWarn('before',cal);return}
+    const j=await api.laser_job(o);if(!j.ok){lMsg(j.msg,cal);return}
+    const over=overMsg(o,j);if(over){lMsg(over,cal);return}
+    fireJob={o,cal};
+    $('f_job').textContent=j.stages.map((s,i)=>(j.stages.length>1?(i+1)+'. ':'')+s.label+'\n'+lSet(stepOpts(o,s))+' · '+dur(s.seconds)).join('\n')+
+      (j.stages.length>1?'\nThe solder mask starts by itself when the copper is done.':'')+(o.source==='omnix'?'\nClose the laser door: the Omni X will not fire with it open.':'');
+    $('f_go').disabled=false;$('fire').showModal();$('f_cancel').focus();   // Enter = Cancel; firing takes a deliberate click
+  }finally{asking=false}
+}
+function closeFire(){if($('fire').open)$('fire').close();if(document.activeElement)document.activeElement.blur()}
+$('l_fire').onclick=()=>askFire(lOpts(),false);
+$('c_fire').onclick=()=>askFire(calOpts(),true);
+$('f_cancel').onclick=()=>{const fj=fireJob;fireJob=null;closeFire();lMsg('Not fired.',fj&&fj.cal)};
+$('fire').addEventListener('cancel',()=>{const fj=fireJob;fireJob=null;lMsg('Not fired.',fj&&fj.cal)});   // Esc
+$('f_go').onclick=()=>{const fj=fireJob;fireJob=null;$('f_go').disabled=true;closeFire();if(fj)lStart(true,'FIRE',fj.o,fj.cal)};
+$('l_abort').onclick=()=>api.laser_abort();
+$('l_clear').onclick=()=>{$('l_log').textContent=''};
+let polling=false;
+async function poll(){
+  if(polling)return;polling=true;
+  try{for(;;){const s=await api.laser_status(L.logN);
+    if(s.lines.length){$('l_log').textContent+=s.lines.join('\n')+'\n';$('l_log').scrollTop=1e9}L.logN=s.n;
+    if(s.door&&isOmni())setDoor(s.door);
+    if(s.alert==='door')doorWarn('during',!$('p_c').hidden);
+    $('l_prog').style.width=$('c_prog').style.width=(s.prog*100).toFixed(0)+'%';
+    $('l_state').textContent=$('c_state').textContent=s.running?s.state+' '+(s.prog*100).toFixed(0)+'%':s.state;
+    if(!s.running){lRunning(false);break}await new Promise(r=>setTimeout(r,250))}}finally{polling=false}
+}
+setInterval(()=>{if(!polling&&(!$('p_l').hidden||!$('p_c').hidden))poll()},1500);
+
+/* ================================================================ start */
+(async()=>{
+  CFG=await api.get_config();
+  const c=CFG.calib||{};calBuild(CFG.sides,c.readings||CFG.default_readings);Cal.jig=c.jig||'75';setJig(Cal.jig);
+  const l=CFG.laser||{};LF.forEach(([k,id,d])=>{if(l[k]!=null&&l[k]!=='')$(id).value=l[k]});LB.forEach(([k,id])=>$(id).checked=!!l[k]);
+  if(!('pulse' in l))$('l_source').value='omnix';   // settings saved before the Omni X driver existed
+  lCtrl();
+  const g=CFG.gerber||{};
+  if(g.mode){const r=document.querySelector('input[name=mode][value='+g.mode+']');if(r)r.checked=true}
+  if(g.iso)$('g_iso').value=g.iso;if(g.offset!=null)$('g_off').value=g.offset;if(g.dpi)$('g_dpi').value=String(g.dpi);
+  if(g.fit==='board')press(1,'g_fitF','g_fitB');if(g.area==='all')press(1,'g_aR','g_aW');if(g.rot180===false)$('g_rot').checked=false;if(g.skip_thru===false)$('g_thru').checked=false;
+  $('g_isoRow').hidden=gSettings().mode!=='iso';
+  lJob();
+  // check the USB connection once at start (same as pressing the Laser tab's check button; read-only)
+  try{await $('l_scan').onclick()}catch(e){const st=$('l_status');st.className='status bad';st.lastElementChild.textContent='USB check failed: '+e}
+})();
+</script>
+</body>
+</html>
