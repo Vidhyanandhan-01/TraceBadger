@@ -18,8 +18,8 @@ The v1 web page is still the verified fallback. v4 produces the same files: the 
 
 **Offline install on a fresh Windows 10/11 PC (no internet):**
 
-1. On a PC with internet and Python 3.12 (64-bit), double-click **`Make Offline Installer.bat`**. It downloads the Python 3.12.10, WebView2 and Visual C++ runtime installers, plus every library as a wheel (exact versions in `requirements-lock.txt`), into the `offline` folder. It checks that they install with no internet, then writes `dist\TraceBadger Offline Installer.zip` (about 400 MB).
-2. Copy the zip to the fresh PC, unzip it and double-click **`Install Offline.bat`**. It installs whatever is missing (Python for this user; WebView2 and the Visual C++ runtime ask for admin access), installs the libraries from `offline\wheels`, builds the app and puts an **TraceBadger** shortcut on the Desktop.
+1. On a PC with internet and Python 3.12 (64-bit), double-click **`Make Offline Installer.bat`**. It downloads the Python 3.12.10, WebView2 and Visual C++ runtime installers, copies ComMarker's Cypress driver installer, plus every library as a wheel (exact versions in `requirements-lock.txt`), into the `offline` folder. It checks that they install with no internet, then writes `dist\TraceBadger Offline Installer.zip` (about 400 MB).
+2. Copy the zip to the fresh PC, unzip it and double-click **`Install Offline.bat`**. It installs whatever is missing (Python for this user; WebView2, the Visual C++ runtime and the Cypress laser driver ask for admin access), installs the libraries from `offline\wheels`, builds the app and puts an **TraceBadger** shortcut on the Desktop.
 
 **From a git clone:** the repo already holds the `offline` folder except the WebView2 installer, which is too big for GitHub. Clone it and double-click **`Install Offline.bat`**. Windows 11 and up-to-date Windows 10 already have WebView2. If a PC doesn't, the installer says where to get it: the release zip includes it.
 

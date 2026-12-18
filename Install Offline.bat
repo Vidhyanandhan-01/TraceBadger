@@ -1,6 +1,6 @@
 @echo off
 rem TraceBadger (ECE 453 Lab Tools v4) - offline install on a fresh Windows 10/11 PC (64-bit). No internet needed.
-rem Installs Python 3.12, the WebView2 runtime and the Visual C++ runtime (each only if missing), and all the libraries
+rem Installs Python 3.12, the WebView2 runtime, the Visual C++ runtime and the Cypress laser driver (each only if missing), and all the libraries
 rem from the "offline" folder, then builds the app and puts a shortcut on the Desktop.
 rem Make the "offline" folder first, on a PC with internet, with "Make Offline Installer.bat".
 setlocal
@@ -9,6 +9,7 @@ set "OFF=%~dp0offline"
 set "PYSETUP=%OFF%\python-3.12.10-amd64.exe"
 set "WV2SETUP=%OFF%\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
 set "VCSETUP=%OFF%\vc_redist.x64.exe"
+set "CYSETUP=%OFF%\CypressDriverInstaller.exe"
 set "PYDEFAULT=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 
 if not exist "%OFF%\wheels\" (
@@ -16,7 +17,7 @@ if not exist "%OFF%\wheels\" (
   goto :fail
 )
 
-echo [1/5] Python 3.12
+echo [1/6] Python 3.12
 set "PYEXE="
 for /f "delims=" %%i in ('py -3.12 -c "import sys; print(sys.executable)" 2^>nul') do set "PYEXE=%%i"
 if not defined PYEXE if exist "%PYDEFAULT%" set "PYEXE=%PYDEFAULT%"
@@ -35,7 +36,7 @@ if not defined PYEXE (
 )
 echo       Using %PYEXE%
 
-echo [2/5] WebView2 runtime (draws the app window)
+echo [2/6] WebView2 runtime (draws the app window)
 call :has_webview2
 if errorlevel 1 (
   if not exist "%WV2SETUP%" (
@@ -57,7 +58,7 @@ if errorlevel 1 (
   echo       Already installed.
 )
 
-echo [3/5] Visual C++ runtime (skia needs msvcp140.dll)
+echo [3/6] Visual C++ runtime (skia needs msvcp140.dll)
 if exist "%SystemRoot%\System32\msvcp140.dll" (
   echo       Already installed.
 ) else (
@@ -73,10 +74,24 @@ if exist "%SystemRoot%\System32\msvcp140.dll" (
   )
 )
 
-echo [4/5] Libraries (from offline\wheels)
+echo [4/6] Cypress USB driver (the Omni X laser connects through it)
+pnputil /enum-drivers 2>nul | find /i "cyusb3.inf" >nul
+if not errorlevel 1 (
+  echo       Already installed.
+) else if exist "%CYSETUP%" (
+  echo       Installing the Cypress driver. Windows asks for admin access; choose Yes, then follow its window...
+  powershell -NoProfile -Command "Start-Process -FilePath '%CYSETUP%' -Verb RunAs -Wait"
+  pnputil /enum-drivers 2>nul | find /i "cyusb3.inf" >nul
+  if errorlevel 1 echo       WARNING: the Cypress driver is still not installed. The app works, but the Laser tab will not see the laser.
+) else (
+  echo       WARNING: CypressDriverInstaller.exe is not in the "offline" folder. The app works, but the Laser tab
+  echo       needs the driver: install it from the ComMarker Studio folder.
+)
+
+echo [5/6] Libraries (from offline\wheels)
 "%PYEXE%" -m pip install --disable-pip-version-check --no-index --find-links "%OFF%\wheels" -r requirements-lock.txt || goto :fail
 
-echo [5/5] Building the app
+echo [6/6] Building the app
 call "%~dp0Build Lab Tools.bat" nopause || goto :fail
 
 set "EXE=%~dp0dist\TraceBadger\TraceBadger.exe"
@@ -89,7 +104,6 @@ if errorlevel 1 (
 echo.
 echo Done. %SC%
 echo   %EXE%
-echo The laser also needs ComMarker's Cypress driver (CypressDriverInstaller.exe in the ComMarker folder).
 pause
 exit /b 0
 
