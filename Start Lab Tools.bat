@@ -1,5 +1,5 @@
 @echo off
-rem ECE 453 Lab Tools v4 - installs the libraries on first run, then starts the app.
+rem TraceBadger (ECE 453 Lab Tools v4) - installs the libraries on first run, then starts the app.
 cd /d "%~dp0"
 py -3 -c "import skia, scipy, numpy, manifold3d, webview, galvo, usb, libusb_package, PIL" 1>nul 2>nul
 if errorlevel 1 (

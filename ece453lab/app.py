@@ -1,5 +1,5 @@
 """
-ECE 453 Lab Tools v4 - desktop window.
+TraceBadger (ECE 453 Lab Tools v4) - desktop window.
 
 The interface is ui/index.html (the web page's design) shown in a native window by pywebview
 (Microsoft Edge WebView2 on Windows). All processing is Python: see api.py.
@@ -39,7 +39,7 @@ def main():
     ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
     html = os.path.join(ui, "index.html")
     icon = os.path.join(ui, "icon.ico")
-    d.win = webview.create_window("ECE 453 Lab Tools", html, js_api=api, width=1440, height=940,
+    d.win = webview.create_window("TraceBadger", html, js_api=api, width=1440, height=940,
                                   min_size=(1000, 680), background_color="#f7f6f4", text_select=True, maximized=True)
     webview.start(icon=icon if os.path.isfile(icon) else None)
 

@@ -1,5 +1,5 @@
 @echo off
-rem ECE 453 Lab Tools v4 - offline install on a fresh Windows 10/11 PC (64-bit). No internet needed.
+rem TraceBadger (ECE 453 Lab Tools v4) - offline install on a fresh Windows 10/11 PC (64-bit). No internet needed.
 rem Installs Python 3.12, the WebView2 runtime and the Visual C++ runtime (each only if missing), and all the libraries
 rem from the "offline" folder, then builds the app and puts a shortcut on the Desktop.
 rem Make the "offline" folder first, on a PC with internet, with "Make Offline Installer.bat".
@@ -75,10 +75,15 @@ echo [4/5] Libraries (from offline\wheels)
 echo [5/5] Building the app
 call "%~dp0Build Lab Tools.bat" nopause || goto :fail
 
-set "EXE=%~dp0dist\ECE453 Lab Tools\ECE453 Lab Tools.exe"
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\ECE453 Lab Tools.lnk'); $s.TargetPath='%EXE%'; $s.WorkingDirectory='%~dp0dist\ECE453 Lab Tools'; $s.IconLocation='%EXE%,0'; $s.Save()"
+set "EXE=%~dp0dist\TraceBadger\TraceBadger.exe"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\TraceBadger.lnk'); $s.TargetPath='%EXE%'; $s.WorkingDirectory='%~dp0dist\TraceBadger'; $s.IconLocation='%EXE%,0'; $s.Save(); if (-not (Test-Path -LiteralPath $s.FullName)) { exit 1 }"
+if errorlevel 1 (
+  set "SC=The Desktop shortcut could not be made. Start the app with:"
+) else (
+  set "SC=Start the app from the TraceBadger shortcut on the Desktop, or run:"
+)
 echo.
-echo Done. Start the app from the "ECE453 Lab Tools" shortcut on the Desktop, or run:
+echo Done. %SC%
 echo   %EXE%
 echo The laser also needs ComMarker's Cypress driver (CypressDriverInstaller.exe in the ComMarker folder).
 pause

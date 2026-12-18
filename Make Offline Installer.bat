@@ -1,14 +1,14 @@
 @echo off
-rem ECE 453 Lab Tools v4 - makes the offline installer. Run this on a PC WITH internet and Python 3.12 (64-bit).
+rem TraceBadger (ECE 453 Lab Tools v4) - makes the offline installer. Run this on a PC WITH internet and Python 3.12 (64-bit).
 rem It fills the "offline" folder (Python, WebView2 and Visual C++ runtime installers, every library as a wheel),
 rem checks that the wheels install with no internet, and zips everything to
-rem   dist\ECE453 Lab Tools Offline Installer.zip
+rem   dist\TraceBadger Offline Installer.zip
 rem Copy that zip to the fresh PC, unzip it, and double-click "Install Offline.bat".
 setlocal
 cd /d "%~dp0"
 set "OFF=%~dp0offline"
-set "STAGE=%~dp0build\offline_stage\ECE453 Lab Tools Offline Installer"
-set "ZIP=%~dp0dist\ECE453 Lab Tools Offline Installer.zip"
+set "STAGE=%~dp0build\offline_stage\TraceBadger Offline Installer"
+set "ZIP=%~dp0dist\TraceBadger Offline Installer.zip"
 
 py -3.12 -c "import sys" 1>nul 2>nul || (echo This needs Python 3.12 64-bit with the py launcher. & goto :fail)
 if not exist "%OFF%\wheels" mkdir "%OFF%\wheels"
