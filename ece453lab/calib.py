@@ -2,7 +2,7 @@
 Jig calibrator: 12 vernier readings from calibration plate v4/v5 (same body) -> laser field centre -> jig STL.
 
 A port of the verified v1 page's calibrator. Geometry uses manifold3d (the same library the
-page runs), so the STLs match the v7 jigs (75 x 75: v8b tolerances, 0.1 mm pocket clearance;
+page runs), so the STLs match the v7 jigs (75 x 75: v9 tolerances, 0.15 mm pocket clearance;
 both jigs: 5.12 mm bolt holes).
 Readings are the distance from the centre of the laser line to the plate's outer edge, mm.
 Order per side as on the page: Left [front, middle, back], Right [back, middle, front],
@@ -16,7 +16,7 @@ import struct
 SIDES = [("Left", ("front", "middle", "back")), ("Right", ("back", "middle", "front")),
          ("Front", ("right", "middle", "left")), ("Back", ("left", "middle", "right"))]
 DEFAULT = [[48.12, 47.91, 48.01], [41.65, 41.63, 42.03], [45.80, 45.85, 45.91], [44.00, 43.98, 43.76]]  # 27 Nov 2026
-K = dict(T=4, HOLE=5.12, CB=11 * 5 / 6, CBD=2, P=62.5, CLR75=0.1, CLR40=0.2, DEP=1.4, REL=1.2, FIN=10, PRYW=10, PRYL=6, MW=0.8,
+K = dict(T=4, HOLE=5.12, CB=11 * 5 / 6, CBD=2, P=62.5, CLR75=0.15, CLR40=0.2, DEP=1.4, REL=1.2, FIN=10, PRYW=10, PRYL=6, MW=0.8,
          MD=0.6, FS=70, FW=0.6, FX=4, LY=-63)
 _TXT = None
 
@@ -76,7 +76,7 @@ def parts(jig, cx, cy):
     txt = lambda k, x, y: CS(T[k], m.FillRule.EvenOdd).translate([x, y])  # noqa: E731
     is75 = jig == "75"
     pw, ph, poy = 160, (160 if is75 else 172), (0 if is75 else 6)
-    clr = K["CLR75"] if is75 else K["CLR40"]  # total, both sides (75 x 75 = v8b)
+    clr = K["CLR75"] if is75 else K["CLR40"]  # total, both sides (75 x 75 = v9)
     px, py = (75 if is75 else 40) + clr, (75 if is75 else 100) + clr
     pcx, pcy = cx, (cy if is75 else cy + 20)
     plate = CS.batch_hull([circ(4, a * (pw / 2 - 4), poy + b * (ph / 2 - 4)) for a, b in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])

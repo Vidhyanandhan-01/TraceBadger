@@ -4,7 +4,7 @@ rem Output: dist\TraceBadger\TraceBadger.exe, plus a zip of that folder.
 rem If the "offline" folder is here, the libraries come from it (no internet); otherwise from PyPI.
 setlocal
 cd /d "%~dp0"
-set "PYRUN=py -3"
+set "PYRUN=py -3.12"
 if defined PYEXE set PYRUN="%PYEXE%"
 if exist "offline\wheels\" (
   %PYRUN% -m pip install --disable-pip-version-check --no-index --find-links offline\wheels -r requirements-lock.txt || goto :fail

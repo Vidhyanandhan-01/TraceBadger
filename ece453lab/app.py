@@ -6,6 +6,7 @@ The interface is ui/index.html (the web page's design) shown in a native window 
 Run:  py -m ece453lab          (Windows)      python3 -m ece453lab   (macOS / Linux)
 """
 import os
+import pathlib
 
 import webview
 
@@ -39,7 +40,10 @@ def main():
     ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
     html = os.path.join(ui, "index.html")
     icon = os.path.join(ui, "icon.ico")
-    d.win = webview.create_window("TraceBadger", html, js_api=api, width=1440, height=940,
+    # Load the page straight from disk (file://). A plain path makes pywebview serve it from a local
+    # web server on 127.0.0.1, which a firewall, antivirus or proxy can block ("can't connect" in the window).
+    # The Python API uses WebView2 messages, not that server, and the page's fonts are relative files.
+    d.win = webview.create_window("TraceBadger", pathlib.Path(html).as_uri(), js_api=api, width=1440, height=940,
                                   min_size=(1000, 680), background_color="#f7f6f4", text_select=True, maximized=True)
     webview.start(icon=icon if os.path.isfile(icon) else None)
 

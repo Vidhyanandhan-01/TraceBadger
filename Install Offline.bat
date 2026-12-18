@@ -18,8 +18,10 @@ if not exist "%OFF%\wheels\" (
 )
 
 echo [1/6] Python 3.12
+rem The wheels are for 64-bit x86 Python 3.12 only (win-amd64). A 32-bit or ARM64 Python 3.12 cannot use them
+rem (pip says the libraries are not found), so only accept a win-amd64 one, else install the bundled Python.
 set "PYEXE="
-for /f "delims=" %%i in ('py -3.12 -c "import sys; print(sys.executable)" 2^>nul') do set "PYEXE=%%i"
+for /f "delims=" %%i in ('py -3.12 -c "import sys, sysconfig; print(sys.executable if sysconfig.get_platform() == 'win-amd64' else '')" 2^>nul') do set "PYEXE=%%i"
 if not defined PYEXE if exist "%PYDEFAULT%" set "PYEXE=%PYDEFAULT%"
 if not defined PYEXE (
   if not exist "%PYSETUP%" (
