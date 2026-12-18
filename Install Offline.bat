@@ -39,7 +39,11 @@ echo [2/5] WebView2 runtime (draws the app window)
 call :has_webview2
 if errorlevel 1 (
   if not exist "%WV2SETUP%" (
-    echo       WebView2 is not installed and its installer is missing from the "offline" folder.
+    echo       WebView2 is not installed, and its installer is not in the "offline" folder.
+    echo       It is too big for the git repo. Get it from the offline installer zip at
+    echo         https://github.com/Vidhyanandhan-01/TraceBadger/releases
+    echo       or from https://developer.microsoft.com/microsoft-edge/webview2 ^(Evergreen Standalone, x64^),
+    echo       put it in the "offline" folder as MicrosoftEdgeWebView2RuntimeInstallerX64.exe and run this again.
     goto :fail
   )
   echo       Installing WebView2. Windows asks for admin access; choose Yes...

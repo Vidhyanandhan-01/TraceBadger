@@ -9,5 +9,6 @@ __pycache__/
 .venv/
 venv/
 
-# Offline installer payload (recreate with "Make Offline Installer.bat")
-offline/
+# Offline installer: the WebView2 installer (282 MB) is over GitHub's 100 MB file limit,
+# so it is only in the release zip. The rest of offline/ is committed.
+offline/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
